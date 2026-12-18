@@ -25,6 +25,26 @@ application:
               require-adobe-auth: false
               include-ims-credentials: true
               final: true
+          bulk-products:
+            function: actions/bulk-products/index.js
+            web: 'yes'
+            runtime: nodejs:22
+            inputs:
+              LOG_LEVEL: debug
+            annotations:
+              require-adobe-auth: false
+              include-ims-credentials: true
+              final: true
+          get-products:
+            function: actions/get-products/index.js
+            web: 'yes'
+            runtime: nodejs:22
+            inputs:
+              LOG_LEVEL: debug
+            annotations:
+              require-adobe-auth: false
+              include-ims-credentials: true
+              final: true
     database:
       auto-provision: false
       region: amer

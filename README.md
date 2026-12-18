@@ -21,6 +21,41 @@ Signup checks for an existing email with `find().limit(1).toArray()` because the
 database service can return a "Document not found" error for an unmatched
 `findOne`. An empty result allows registration; lookup failures still return 500.
 
+### Bulk product upload
+
+The `bulk-products` action validates every item with `actions/models/product.js`
+before writing. It accepts 1-100 products in `params.products`; if any item is
+invalid or IDs repeat within the request, the whole request is rejected. Valid
+products are upserted by `id` in the `products` collection.
+
+Like signup, the action does not require Adobe authentication or any secret
+header (simple version for local testing; add a JWT admin check before
+deploying). Test using the App Actions page with:
+
+```json
+{
+  "headers": {},
+  "params": {
+    "products": [
+      {
+        "id": "p001",
+        "name": "Wireless Headphones",
+        "category": "Electronics",
+        "price": 2999,
+        "description": "Bluetooth wireless headphones",
+        "stock": 20
+      }
+    ]
+  }
+}
+```
+
+In the App Actions page, put the header JSON and params JSON into their
+respective inputs, then invoke `Appbuilder React/bulk-products`. Successful
+uploads upsert by `id`; invalid batches return 400 and unauthorized uploads
+return 403. The shared secret is an interim admin gate until login/JWT role
+authorization is implemented.
+
 - Run `aio app test` to run unit tests for ui and actions
 - Run `aio app test --e2e` to run e2e tests
 

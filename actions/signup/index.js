@@ -1,10 +1,8 @@
 const bcrypt = require('bcryptjs')
-const libDb = require('@adobe/aio-lib-db')
+const { connectDatabase } = require('../config/database')
 const { Core } = require('@adobe/aio-sdk')
 const { errorResponse } = require('../utils')
 const { COLLECTION, validateSignup, validateUser, toPublicUser } = require('../models/user')
-
-const { generateAccessToken } = Core.AuthClient
 
 async function main (params) {
   const logger = Core.Logger('signup', { level: params.LOG_LEVEL || 'info' })
@@ -15,10 +13,7 @@ async function main (params) {
       return { statusCode: 400, body: { errors } }
     }
 
-    // The DB library needs an IMS token; it comes from the include-ims-credentials annotation
-    const token = await generateAccessToken(params)
-    const db = await libDb.init({ token: token.access_token, region: 'amer' })
-    const client = await db.connect()
+    const client = await connectDatabase(params)
 
     try {
       const users = client.collection(COLLECTION)

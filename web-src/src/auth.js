@@ -49,10 +49,14 @@ export async function validateToken () {
   const token = getToken()
   if (!token) return false
   try {
-    await actionWebInvoke(url('validate-token'), { Authorization: `Bearer ${token}` })
+    const result = await actionWebInvoke(url('validate-token'), { Authorization: `Bearer ${token}` })
+    if (result.valid !== true) throw new Error('Token validation returned an unexpected response')
     return true
   } catch (e) {
-    logout()
-    return false
+    if (e.status === 401) {
+      logout()
+      return false
+    }
+    throw e
   }
 }

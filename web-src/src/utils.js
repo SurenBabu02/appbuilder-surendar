@@ -44,7 +44,9 @@ async function actionWebInvoke (actionUrl, headers = {}, params = {}, options = 
   let content = await response.text()
 
   if (!response.ok) {
-    throw new Error(`failed request to '${actionUrl}' with status: ${response.status} and message: ${content}`)
+    const error = new Error(`failed request to '${actionUrl}' with status: ${response.status} and message: ${content}`)
+    error.status = response.status
+    throw error
   }
   try {
     content = JSON.parse(content)

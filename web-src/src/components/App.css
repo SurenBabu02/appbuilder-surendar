@@ -1,0 +1,53 @@
+.Website {
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding-bottom: 64px;
+  background: #fafafa;
+}
+
+.Website-actionsLink {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 10;
+  padding: 10px 16px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: #fff;
+  color: #1473e6;
+}
+
+.Auth-page {
+  box-sizing: border-box;
+  min-height: calc(100vh - 64px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.Auth-page > div {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 460px;
+  padding: 32px;
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.Website-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 24px;
+  border-bottom: 1px solid #ddd;
+  background: #fff;
+}
+
+.Website-content {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 24px;
+}

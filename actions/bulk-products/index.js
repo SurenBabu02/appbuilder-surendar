@@ -1,9 +1,8 @@
-﻿const libDb = require('@adobe/aio-lib-db')
+const { connectDatabase } = require('../config/database')
 const { Core } = require('@adobe/aio-sdk')
 const { errorResponse } = require('../utils')
 const { COLLECTION, validateProduct, validateProducts } = require('../models/product')
 
-const { generateAccessToken } = Core.AuthClient
 const MAX_BATCH_SIZE = 100
 
 async function main (params) {
@@ -33,9 +32,7 @@ async function main (params) {
       return { statusCode: 400, body: { errors: result.rejected } }
     }
 
-    const token = await generateAccessToken(params)
-    const db = await libDb.init({ token: token.access_token, region: 'amer' })
-    const client = await db.connect()
+    const client = await connectDatabase(params)
 
     try {
       const productsCollection = client.collection(COLLECTION)

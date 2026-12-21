@@ -6,6 +6,19 @@ Welcome to my Adobe I/O Application!
 
 - Populate the `.env` file in the project root and fill it as shown [below](#env)
 
+### Shared database configuration
+
+`actions/config/database.js` contains the shared `connectDatabase(params)`
+helper. It obtains the Adobe IMS token, initializes the Database SDK for the
+`amer` region, and opens a client. Signup, login, bulk upload, product listing,
+and product details all use this helper rather than duplicating connection
+setup.
+
+Each action retains its collection queries and closes the client in a `finally`
+block. Connection errors propagate to the action's existing error handler.
+Credentials still come from the `include-ims-credentials` action annotation;
+no credentials belong in the config module.
+
 ## Local Dev
 
 - `aio app run` to start your local Dev server
@@ -16,6 +29,70 @@ By default the UI will be served locally but actions will be deployed and served
 For more information on the difference between `aio app run` and `aio app dev`, see [here](https://developer.adobe.com/app-builder/docs/guides/development/#aio-app-dev-vs-aio-app-run)
 
 ## Test & Coverage
+
+### Product listing (GraphQL)
+
+Restart `aio app dev` and open the website. New visitors see the login page,
+with a link to sign up. Signup redirects to login; successful login shows a
+confirmation and opens the PLP (`#/products`). There is no sidebar.
+The PLP checks the stored token through `validate-token` before loading.
+Missing or rejected tokens redirect to login; validation service failures show
+an error with Retry instead of clearing the session. Returning users with a
+valid stored token go straight to the PLP. **Log out** in the website header
+clears the stored session and returns to login.
+
+The PLP calls the existing `get-products` action with a GraphQL query and renders
+product images, names, descriptions, categories, prices (INR), and stock.
+Search, category filtering, sorting, and 12-item pagination run in the browser
+over the complete returned list. Loading, empty, retry, and missing-image states
+are included. The route guard controls the website only; the products action
+itself remains public and does not enforce token authorization.
+
+For developer testing, use **App Actions** fixed at the bottom-right of every
+screen to open `#/actions`, including before login. This developer testing
+screen is outside the login guard; the PLP remains protected. On the actions
+screen, the same bottom-right link changes to **Back to website** to return
+to the website.
+In **Your App Actions**, select `get-products`, use `{}` for headers,
+and supply these params:
+
+```json
+{
+  "query": "query { products { products { id name category price description image stock } total } }"
+}
+```
+
+The response is `{ "data": { "products": { "products": [...], "total": 3 } } }`.
+GraphQL validates requested fields and supports optional `search`, `category`,
+`sort`, `page`, and `limit` arguments on `products`. Without a limit it returns
+all matches. Requests without `query` retain the existing non-GraphQL response.
+Database errors are logged server-side and returned as generic GraphQL errors.
+
+### Product details (GraphQL)
+
+Click any product card on the PLP to open its PDP at `#/products/<id>`.
+The PDP calls the separate `get-product-details` action using the ID from the
+URL, so it also works on refresh or when opening a product URL directly after
+logging in. It displays the image, name, category, price (INR), description,
+stock, and product ID, with a **Back to products** link. Loading, image fallback,
+not-found, and error/retry states are included. Like the PLP, the PDP has a
+website login guard; the action itself remains public.
+
+Restart `aio app dev` to register the new action. In **App Actions**, select
+`get-product-details`, leave headers as `{}`, and use:
+
+```json
+{
+  "query": "query ProductDetails($id: ID!) { product(id: $id) { id name category price description image stock } }",
+  "variables": { "id": "p1001" }
+}
+```
+
+Success returns `{ "data": { "product": { ... } } }`. An unknown ID returns
+`{ "data": { "product": null } }`. Missing/invalid GraphQL arguments return
+HTTP 400 with `errors`. Resolver failures return HTTP 200 with GraphQL `errors`;
+database details are logged only on the server. Both product actions share the
+same GraphQL product fields and request handling.
 
 Signup checks for an existing email with `find().limit(1).toArray()` because the
 database service can return a "Document not found" error for an unmatched

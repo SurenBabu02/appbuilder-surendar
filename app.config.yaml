@@ -45,6 +45,16 @@ application:
               require-adobe-auth: false
               include-ims-credentials: true
               final: true
+          get-product-details:
+            function: actions/get-product-details/index.js
+            web: 'yes'
+            runtime: nodejs:22
+            inputs:
+              LOG_LEVEL: debug
+            annotations:
+              require-adobe-auth: false
+              include-ims-credentials: true
+              final: true
           login:
             function: actions/login/index.js
             web: 'yes'

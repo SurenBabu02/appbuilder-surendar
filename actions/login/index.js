@@ -1,11 +1,9 @@
 const bcrypt = require('bcryptjs')
-const libDb = require('@adobe/aio-lib-db')
+const { connectDatabase } = require('../config/database')
 const { Core } = require('@adobe/aio-sdk')
 const { errorResponse } = require('../utils')
 const { signToken } = require('../jwt')
 const { COLLECTION, toPublicUser } = require('../models/user')
-
-const { generateAccessToken } = Core.AuthClient
 
 async function main (params) {
   const logger = Core.Logger('login', { level: params.LOG_LEVEL || 'info' })
@@ -17,9 +15,7 @@ async function main (params) {
       return { statusCode: 400, body: { errors: ['email and password are required'] } }
     }
 
-    const token = await generateAccessToken(params)
-    const db = await libDb.init({ token: token.access_token, region: 'amer' })
-    const client = await db.connect()
+    const client = await connectDatabase(params)
 
     try {
       const found = await client.collection(COLLECTION).find({ email }).limit(1).toArray()

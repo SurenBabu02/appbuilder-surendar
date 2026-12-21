@@ -1,9 +1,10 @@
-const libDb = require('@adobe/aio-lib-db')
+const { connectDatabase } = require('../config/database')
 const { Core } = require('@adobe/aio-sdk')
 const { errorResponse } = require('../utils')
 const { COLLECTION } = require('../models/product')
+const { buildSchema } = require('graphql')
+const { productType, executeQuery } = require('../product-graphql')
 
-const { generateAccessToken } = Core.AuthClient
 const MAX_LIMIT = 50
 const SORTS = {
   price_asc: { price: 1 },
@@ -14,8 +15,22 @@ const SORTS = {
 
 const escapeRegex = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
+const schema = buildSchema(`
+  ${productType}
+  type ProductList {
+    products: [Product!]!
+    page: Int!
+    limit: Int
+    total: Int!
+    totalPages: Int!
+  }
+  type Query {
+    products(search: String, category: String, sort: String, page: Int, limit: Int): ProductList!
+  }
+`)
+
 // All params are optional: search, category, sort, page, limit
-async function main (params) {
+async function listProducts (params) {
   const logger = Core.Logger('get-products', { level: params.LOG_LEVEL || 'info' })
 
   try {
@@ -31,16 +46,14 @@ async function main (params) {
       filter.name = { $regex: escapeRegex(params.search.trim()), $options: 'i' }
     }
 
-    const token = await generateAccessToken(params)
-    const db = await libDb.init({ token: token.access_token, region: 'amer' })
-    const client = await db.connect()
+    const client = await connectDatabase(params)
 
     try {
       const collection = client.collection(COLLECTION)
       const total = await collection.countDocuments(filter)
 
       let cursor = collection.find(filter)
-      if (SORTS[params.sort]) cursor = cursor.sort(SORTS[params.sort])
+      if (Object.prototype.hasOwnProperty.call(SORTS, params.sort)) cursor = cursor.sort(SORTS[params.sort])
       if (limit) cursor = cursor.skip((page - 1) * limit).limit(limit)
       const items = await cursor.toArray()
 
@@ -65,6 +78,19 @@ async function main (params) {
     logger.error(error)
     return errorResponse(500, 'server error', logger)
   }
+}
+
+async function main (params) {
+  if (params.query === undefined) return listProducts(params)
+
+  const logger = Core.Logger('get-products', { level: params.LOG_LEVEL || 'info' })
+  return executeQuery(params, schema, {
+    products: async args => {
+      const response = await listProducts({ ...params, ...args })
+      if (response.statusCode !== 200) throw new Error('Unable to load products')
+      return response.body
+    }
+  }, logger)
 }
 
 exports.main = main

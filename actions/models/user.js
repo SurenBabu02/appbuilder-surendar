@@ -30,7 +30,9 @@ function validateUser (doc) {
 
 // Removes sensitive fields before returning a user to the client.
 function toPublicUser (doc) {
-  const { passwordHash, _id, ...rest } = doc
+  const rest = { ...doc }
+  delete rest.passwordHash
+  delete rest._id
   return rest
 }
 

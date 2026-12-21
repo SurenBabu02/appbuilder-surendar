@@ -10,6 +10,8 @@ import SideBar from './SideBar'
 import ActionsForm from './ActionsForm'
 import { Home } from './Home'
 import { About } from './About'
+import { Signup } from './Signup'
+import { Login } from './Login'
 
 function App (props) {
   console.log('runtime object:', props.runtime)
@@ -48,6 +50,8 @@ function App (props) {
                 <Route path='/' element={<Home />} />
                 <Route path='/actions' element={<ActionsForm runtime={props.runtime} ims={props.ims} />}/>
                 <Route path='/about' element={<About />}/>
+                <Route path='/signup' element={<Signup />}/>
+                <Route path='/login' element={<Login />}/>
               </Routes>
             </View>
           </Grid>

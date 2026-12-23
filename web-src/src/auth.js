@@ -5,7 +5,7 @@ const TOKEN_KEY = 'authToken'
 const USER_KEY = 'authUser'
 export const AUTH_CHANGED_EVENT = 'auth-changed'
 
-const url = name => allActions[`Appbuilder React/${name}`]
+const url = name => allActions[`appbuilder-react/${name}`]
 
 // Action errors arrive as "... message: {json}"; pull out the readable part.
 export function errorMessage (error) {

@@ -264,7 +264,7 @@ deploying). Test using the App Actions page with:
 ```
 
 In the App Actions page, put the header JSON and params JSON into their
-respective inputs, then invoke `Appbuilder React/bulk-products`. Successful
+respective inputs, then invoke `appbuilder-react/bulk-products`. Successful
 uploads upsert by `id`; invalid batches return 400 and unauthorized uploads
 return 403. The shared secret is an interim admin gate until login/JWT role
 authorization is implemented.

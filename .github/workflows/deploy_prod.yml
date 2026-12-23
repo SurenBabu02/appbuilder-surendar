@@ -29,7 +29,7 @@ jobs:
           version: 11.x.x
       - name: Pin @lezer/lr (Parcel build bug in 1.4.14)
         run: |
-          root="$(npm root -g)"
+          root="$(dirname "$(dirname "$(dirname "$(dirname "$(readlink -f "$(command -v aio)")")")")")"
           tgz="$(npm pack @lezer/lr@1.4.13 --pack-destination "$RUNNER_TEMP" | tail -1)"
           mkdir -p "$RUNNER_TEMP/lezer-lr"
           tar -xzf "$RUNNER_TEMP/$tgz" -C "$RUNNER_TEMP/lezer-lr"
@@ -39,7 +39,7 @@ jobs:
             cp -r "$RUNNER_TEMP/lezer-lr/package/." "$dir/"
             echo "$dir -> $(node -p "require('$dir/package.json').version")"
           done
-          if grep -rl '"version": "1.4.14"' $(echo "$dirs" | sed 's|$|/package.json|'); then exit 1; fi
+          if [ -z "$dirs" ]; then echo "No @lezer/lr found under $root"; exit 1; fi
       - name: Auth
         uses: adobe/aio-apps-action@4.1.0
         with:

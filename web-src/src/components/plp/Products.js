@@ -1,21 +1,29 @@
 import React, { useEffect, useState } from 'react'
-import { Button, Flex, Heading, Item, Picker, ProgressCircle, TextField } from '@adobe/react-spectrum'
-import { getProducts } from '../products'
-import { Link } from 'react-router-dom'
+import { Button, Flex, Heading, Item, Picker, TextField } from '@adobe/react-spectrum'
+import { getProducts } from '../../productApi'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { addToCart, addToWishlist } from '../../cartStorage'
+import { CartIcon, HeartIcon } from '../common/ShoppingIcons'
+import { LoadingMessage } from '../common/LoadingMessage'
 import './Products.css'
 
 const PAGE_SIZE = 12
 const priceFormat = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' })
 
 export function Products () {
+  const [searchParams, setSearchParams] = useSearchParams()
   const [products, setProducts] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const [search, setSearch] = useState('')
-  const [category, setCategory] = useState('')
+  const search = searchParams.get('search') || ''
+  const category = searchParams.get('category') || ''
   const [sort, setSort] = useState('name_asc')
   const [page, setPage] = useState(1)
   const [attempt, setAttempt] = useState(0)
+
+  useEffect(() => {
+    setPage(1)
+  }, [search, category])
 
   useEffect(() => {
     let active = true
@@ -50,7 +58,7 @@ export function Products () {
       <Heading id='products-heading' level={1}>Products</Heading>
       <p>Explore our collection</p>
       {loading
-        ? <ProgressCircle aria-label='Loading products' isIndeterminate />
+        ? <LoadingMessage message='Loading products...' />
         : error
           ? <div role='alert'>
               <p>{error}</p>
@@ -58,8 +66,20 @@ export function Products () {
             </div>
           : <>
               <Flex gap='size-200' wrap marginBottom='size-300'>
-                <TextField label='Search products' type='search' value={search} onChange={value => { setSearch(value); setPage(1) }} />
-                <Picker label='Category' selectedKey={category} onSelectionChange={key => { setCategory(key); setPage(1) }}>
+                <TextField label='Search products' type='search' value={search} onChange={value => {
+                  const next = new URLSearchParams(searchParams)
+                  if (value) next.set('search', value)
+                  else next.delete('search')
+                  setSearchParams(next, { replace: true })
+                  setPage(1)
+                }} />
+                <Picker label='Category' selectedKey={category} onSelectionChange={key => {
+                  const next = new URLSearchParams(searchParams)
+                  if (key) next.set('category', String(key))
+                  else next.delete('category')
+                  setSearchParams(next, { replace: true })
+                  setPage(1)
+                }}>
                   <Item key=''>All categories</Item>
                   {categories.map(value => <Item key={value}>{value}</Item>)}
                 </Picker>
@@ -76,7 +96,7 @@ export function Products () {
                 : <div className='Products-grid'>
                     {visible.map(product => <ProductCard key={product.id} product={product} />)}
                   </div>}
-              {pages > 1 && <Flex gap='size-200' alignItems='center' marginTop='size-300'>
+              {pages > 1 && <Flex gap='size-200' alignItems='center' justifyContent='center' marginTop='size-300'>
                 <Button variant='secondary' isDisabled={currentPage === 1} onPress={() => setPage(currentPage - 1)}>Previous</Button>
                 <span>Page {currentPage} of {pages}</span>
                 <Button variant='secondary' isDisabled={currentPage === pages} onPress={() => setPage(currentPage + 1)}>Next</Button>
@@ -87,9 +107,38 @@ export function Products () {
 }
 
 function ProductCard ({ product }) {
+  const navigate = useNavigate()
   const [imageFailed, setImageFailed] = useState(false)
+  const [wishlisted, setWishlisted] = useState(false)
+  const [cartAdded, setCartAdded] = useState(false)
+  const [message, setMessage] = useState('')
+  const [error, setError] = useState('')
+
+  function saveItem (wishlist) {
+    setMessage('')
+    setError('')
+    if (!wishlist) setCartAdded(false)
+    try {
+      if (wishlist) {
+        const added = addToWishlist(product)
+        setWishlisted(true)
+        setMessage(added ? 'Added to wishlist.' : 'Already in your wishlist.')
+      } else {
+        addToCart(product, 1)
+        setCartAdded(true)
+        setMessage('Added to cart.')
+        navigate('/cart')
+      }
+    } catch (error) {
+      setError(error.message)
+    }
+  }
+
   return (
     <article className='Products-card'>
+      <button className='Products-wishlist' type='button' aria-label={`Add ${product.name} to wishlist`} onClick={() => saveItem(true)}>
+        <HeartIcon filled={wishlisted} />
+      </button>
       <Link className='Products-cardLink' to={`/products/${encodeURIComponent(product.id)}`} aria-label={`View ${product.name} details`}>
         {product.image && !imageFailed
           ? <img className='Products-image' src={product.image} alt={product.name} loading='lazy' onError={() => setImageFailed(true)} />
@@ -97,11 +146,17 @@ function ProductCard ({ product }) {
         <div className='Products-cardBody'>
           <p className='Products-category'>{product.category}</p>
           <h2>{product.name}</h2>
-          <p>{product.description}</p>
           <p className='Products-price'>{priceFormat.format(product.price)}</p>
-          <p>{product.stock > 0 ? `In stock (${product.stock})` : 'Out of stock'}</p>
         </div>
       </Link>
+      <div className='Products-cardActions'>
+        <button className='Products-addCart' type='button' disabled={cartAdded || product.stock < 1} onClick={() => saveItem(false)}>
+          <CartIcon />
+          {product.stock < 1 ? 'Out of stock' : cartAdded ? 'Added to Cart' : 'Add to Cart'}
+        </button>
+        {message && <p role='status'>{message}</p>}
+        {error && <p className='Products-error' role='alert'>{error}</p>}
+      </div>
     </article>
   )
 }

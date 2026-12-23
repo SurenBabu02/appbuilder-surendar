@@ -4,8 +4,10 @@ const { errorResponse } = require('../utils')
 const { COLLECTION } = require('../models/product')
 const { buildSchema } = require('graphql')
 const { productType, executeQuery } = require('../product-graphql')
+const { getAuthenticationError } = require('../authentication')
 
 const MAX_LIMIT = 50
+const MAX_IDS = 100
 const SORTS = {
   price_asc: { price: 1 },
   price_desc: { price: -1 },
@@ -25,7 +27,7 @@ const schema = buildSchema(`
     totalPages: Int!
   }
   type Query {
-    products(search: String, category: String, sort: String, page: Int, limit: Int): ProductList!
+    products(search: String, category: String, sort: String, page: Int, limit: Int, ids: [ID!]): ProductList!
   }
 `)
 
@@ -44,6 +46,13 @@ async function listProducts (params) {
     }
     if (typeof params.search === 'string' && params.search.trim()) {
       filter.name = { $regex: escapeRegex(params.search.trim()), $options: 'i' }
+    }
+
+    if (params.ids !== undefined && params.ids !== null) {
+      if (!Array.isArray(params.ids) || params.ids.length > MAX_IDS || params.ids.some(id => typeof id !== 'string')) {
+        return errorResponse(400, `ids must be an array of at most ${MAX_IDS} product IDs`, logger)
+      }
+      filter.id = { $in: params.ids }
     }
 
     const client = await connectDatabase(params)
@@ -81,13 +90,16 @@ async function listProducts (params) {
 }
 
 async function main (params) {
+  const logger = Core.Logger('get-products', { level: params.LOG_LEVEL || 'info' })
+  const authenticationError = getAuthenticationError(params, logger)
+  if (authenticationError) return authenticationError
+
   if (params.query === undefined) return listProducts(params)
 
-  const logger = Core.Logger('get-products', { level: params.LOG_LEVEL || 'info' })
   return executeQuery(params, schema, {
     products: async args => {
       const response = await listProducts({ ...params, ...args })
-      if (response.statusCode !== 200) throw new Error('Unable to load products')
+      if (response.statusCode !== 200) throw new Error(response.error ? response.error.body.error : 'Unable to load products')
       return response.body
     }
   }, logger)

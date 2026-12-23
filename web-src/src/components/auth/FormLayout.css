@@ -1,0 +1,259 @@
+.Auth-card {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 45% 55%;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: hidden;
+  background: #fff;
+  color: #20242b;
+}
+
+.Auth-promo {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  overflow: hidden;
+  padding: 40px clamp(30px, 6vw, 96px);
+  background: #2144b7;
+}
+
+.Auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.Auth-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 540px;
+  object-fit: contain;
+  margin: 36px auto 14px;
+  mask-image:
+    linear-gradient(to right, transparent, #000 10%, #000 90%, transparent),
+    linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent);
+  mask-composite: intersect;
+}
+
+.Auth-promo h2 {
+  position: relative;
+  z-index: 1;
+  margin: 0 0 12px;
+  color: #ffdf42;
+  font-size: 26px;
+  line-height: 1.25;
+}
+
+.Auth-promo p {
+  position: relative;
+  z-index: 1;
+  max-width: 285px;
+  margin: 0 0 30px;
+  color: #e5efff;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.Auth-formPanel {
+  box-sizing: border-box;
+  align-self: center;
+  justify-self: center;
+  width: 100%;
+  max-width: 540px;
+  min-width: 0;
+  padding: 40px;
+}
+
+.Auth-eyebrow {
+  color: #0068eb;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .7px;
+}
+
+.Auth-formPanel h1 {
+  margin: 8px 0;
+  font-size: 25px;
+  line-height: 1.25;
+}
+
+.Auth-intro {
+  margin: 0 0 26px;
+  color: #626976;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.Auth-formPanel fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.Auth-field {
+  margin-bottom: 18px;
+}
+
+.Auth-field label {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.Auth-field label span {
+  color: #b42318;
+}
+
+.Auth-input {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 0 12px;
+  border: 1px solid #cbd1db;
+  border-radius: 6px;
+  color: #626976;
+}
+
+.Auth-input:focus-within {
+  outline: 2px solid #0068eb;
+  outline-offset: 2px;
+}
+
+.Auth-input > svg {
+  flex-shrink: 0;
+}
+
+.Auth-input input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 42px;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: #20242b;
+  font: inherit;
+  font-size: 13px;
+}
+
+.Auth-visibility {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-width: 32px;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #4c5360;
+  cursor: pointer;
+}
+
+.Auth-field small {
+  display: block;
+  margin-top: 7px;
+  color: #626976;
+  font-size: 12px;
+}
+
+.Auth-submit {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 7px;
+  background: #0068eb;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.Auth-submit:hover:not(:disabled) {
+  background: #0054c0;
+}
+
+.Auth-submit:disabled,
+.Auth-visibility:disabled {
+  opacity: .6;
+  cursor: default;
+}
+
+.Auth-submit:focus-visible,
+.Auth-visibility:focus-visible {
+  outline: 2px solid #0068eb;
+  outline-offset: 3px;
+}
+
+.Auth-error,
+.Auth-success {
+  margin: 0 0 16px;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.Auth-error {
+  color: #b42318;
+}
+
+.Auth-success {
+  color: #18723c;
+}
+
+.Auth-switch {
+  margin: 22px 0 0;
+  font-size: 13px;
+  text-align: center;
+}
+
+.Auth-switch a {
+  color: #0068eb;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.Auth-switch a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 700px) {
+  .Auth-card {
+    grid-template-columns: 1fr;
+  }
+
+  .Auth-promo {
+    padding: 24px;
+  }
+
+  .Auth-art {
+    max-width: 320px;
+    margin: 8px auto;
+  }
+
+  .Auth-promo h2 {
+    font-size: 22px;
+  }
+
+  .Auth-promo p {
+    max-width: none;
+    margin-bottom: 0;
+  }
+
+  .Auth-formPanel {
+    padding: 28px 24px 80px;
+  }
+}

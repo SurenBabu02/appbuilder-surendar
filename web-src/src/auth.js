@@ -3,6 +3,7 @@ import actionWebInvoke from './utils'
 
 const TOKEN_KEY = 'authToken'
 const USER_KEY = 'authUser'
+export const AUTH_CHANGED_EVENT = 'auth-changed'
 
 const url = name => allActions[`Appbuilder React/${name}`]
 
@@ -26,12 +27,14 @@ export async function login (email, password) {
   const { token, user } = await actionWebInvoke(url('login'), {}, { email, password })
   localStorage.setItem(TOKEN_KEY, token)
   localStorage.setItem(USER_KEY, JSON.stringify(user))
+  window.dispatchEvent(new Event(AUTH_CHANGED_EVENT))
   return user
 }
 
 export function logout () {
   localStorage.removeItem(TOKEN_KEY)
   localStorage.removeItem(USER_KEY)
+  window.dispatchEvent(new Event(AUTH_CHANGED_EVENT))
 }
 
 export const getToken = () => localStorage.getItem(TOKEN_KEY)

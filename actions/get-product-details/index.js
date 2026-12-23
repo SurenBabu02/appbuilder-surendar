@@ -3,6 +3,7 @@ const { Core } = require('@adobe/aio-sdk')
 const { buildSchema, GraphQLError } = require('graphql')
 const { COLLECTION } = require('../models/product')
 const { productType, executeQuery } = require('../product-graphql')
+const { getAuthenticationError } = require('../authentication')
 
 const schema = buildSchema(`
   ${productType}
@@ -13,6 +14,8 @@ const schema = buildSchema(`
 
 async function main (params) {
   const logger = Core.Logger('get-product-details', { level: params.LOG_LEVEL || 'info' })
+  const authenticationError = getAuthenticationError(params, logger)
+  if (authenticationError) return authenticationError
 
   return executeQuery(params, schema, {
     product: async ({ id }) => {

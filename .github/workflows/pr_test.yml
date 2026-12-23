@@ -24,6 +24,8 @@ jobs:
         with:
           os: ${{ matrix.os }}
           version: 11.x.x
+      - name: Pin @lezer/lr (Parcel build bug in 1.4.14)
+        run: npm install --prefix "$(npm root -g)/@adobe/aio-cli" --no-save --omit=dev --ignore-scripts --no-audit --no-fund @lezer/lr@1.4.13
       - name: Auth
         uses: adobe/aio-apps-action@4.1.0
         with:

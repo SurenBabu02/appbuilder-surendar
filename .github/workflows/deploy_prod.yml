@@ -36,7 +36,7 @@ jobs:
           dirs="$(find "$root" -type d -path '*/node_modules/@lezer/lr' -not -path '*/@lezer/lr/*')"
           echo "$dirs"
           for dir in $dirs; do
-            cp -r "$RUNNER_TEMP/lezer-lr/package/." "$dir/"
+            sudo cp -r "$RUNNER_TEMP/lezer-lr/package/." "$dir/"
             echo "$dir -> $(node -p "require('$dir/package.json').version")"
           done
           if [ -z "$dirs" ]; then echo "No @lezer/lr found under $root"; exit 1; fi

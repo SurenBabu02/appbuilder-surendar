@@ -65,12 +65,3 @@ export function removeFromCart (productId) {
 export function getCartCount () {
   return getCartItems().reduce((total, item) => total + item.quantity, 0)
 }
-
-export function addToWishlist (product) {
-  const key = storageKey('wishlist')
-  const items = readItems(key)
-  if (items.some(item => item.productId === product.id)) return false
-  items.push({ productId: product.id, quantity: 1 })
-  localStorage.setItem(key, JSON.stringify(items))
-  return true
-}

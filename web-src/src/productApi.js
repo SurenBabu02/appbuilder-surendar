@@ -1,5 +1,4 @@
-import allActions from './config.json'
-import actionWebInvoke from './utils'
+import actionWebInvoke, { actionUrl } from './utils'
 import { getToken, logout } from './auth'
 
 const query = `
@@ -11,13 +10,11 @@ const query = `
   }
 `
 
-async function executeQuery (action, query, variables = {}) {
-  const key = Object.keys(allActions).find(key => key.endsWith(`/${action}`))
-  if (!key) throw new Error(`${action} action is not configured. Restart aio app dev.`)
+async function executeQuery (endpoint, query, variables = {}) {
   const token = getToken()
   let result
   try {
-    result = await actionWebInvoke(allActions[key], token ? { Authorization: `Bearer ${token}` } : {}, { query, variables })
+    result = await actionWebInvoke(endpoint, token ? { Authorization: `Bearer ${token}` } : {}, { query, variables })
   } catch (error) {
     if (error.status === 401 && getToken() === token) logout()
     throw error
@@ -29,7 +26,7 @@ async function executeQuery (action, query, variables = {}) {
 }
 
 export async function getProducts () {
-  const data = await executeQuery('get-products', query)
+  const data = await executeQuery(actionUrl('get-products'), query)
   if (!data || !data.products || !Array.isArray(data.products.products)) {
     throw new Error('Products action returned an unexpected response')
   }
@@ -38,7 +35,7 @@ export async function getProducts () {
 
 export async function getProductsByIds (ids) {
   if (!ids.length) return []
-  const data = await executeQuery('get-products', `
+  const data = await executeQuery(actionUrl('get-products'), `
     query CartProducts($ids: [ID!]) {
       products(ids: $ids) {
         products { id name category price description image stock }
@@ -52,7 +49,7 @@ export async function getProductsByIds (ids) {
 }
 
 export async function getProductDetails (id) {
-  const data = await executeQuery('get-product-details', `
+  const data = await executeQuery(actionUrl('get-product-details'), `
     query ProductDetails($id: ID!) {
       product(id: $id) { id name category price description image stock }
     }

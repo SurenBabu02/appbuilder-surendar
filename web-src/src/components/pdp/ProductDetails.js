@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { Button, Heading } from '@adobe/react-spectrum'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { getProductDetails } from '../../productApi'
-import { addToCart, addToWishlist } from '../../cartStorage'
+import { addToCart } from '../../cartStorage'
 import { CartIcon, HeartIcon } from '../common/ShoppingIcons'
 import { Skeleton } from '../common/Skeleton'
 import './ProductDetails.css'
@@ -21,6 +21,7 @@ export function ProductDetails () {
   const [message, setMessage] = useState('')
   const [shoppingError, setShoppingError] = useState('')
   const [cartAdded, setCartAdded] = useState(false)
+  const [wishlistMessage, setWishlistMessage] = useState('')
 
   useEffect(() => {
     let active = true
@@ -42,20 +43,25 @@ export function ProductDetails () {
     return () => { active = false }
   }, [id, attempt])
 
-  function saveItem (wishlist) {
+  useEffect(() => {
+    if (!wishlistMessage) return undefined
+    const timer = setTimeout(() => setWishlistMessage(''), 2500)
+    return () => clearTimeout(timer)
+  }, [wishlistMessage])
+
+  function showWishlistMessage () {
+    setWishlistMessage('Wishlist feature will be available soon.')
+  }
+
+  function saveItem () {
     setMessage('')
     setShoppingError('')
-    if (!wishlist) setCartAdded(false)
+    setCartAdded(false)
     try {
-      if (wishlist) {
-        const added = addToWishlist(product)
-        setMessage(added ? 'Added to your wishlist.' : 'This product is already in your wishlist.')
-      } else {
-        addToCart(product, quantity)
-        setCartAdded(true)
-        setMessage(`Added ${quantity} item${quantity === 1 ? '' : 's'} to your cart.`)
-        navigate('/cart')
-      }
+      addToCart(product, quantity)
+      setCartAdded(true)
+      setMessage(`Added ${quantity} item${quantity === 1 ? '' : 's'} to your cart.`)
+      navigate('/cart')
     } catch (error) {
       setShoppingError(error.message)
     }
@@ -114,16 +120,17 @@ export function ProductDetails () {
                       </div>
                     </div>
                     <div className='ProductDetails-actions'>
-                      <button className='ProductDetails-cart' type='button' disabled={cartAdded || product.stock < 1} onClick={() => saveItem(false)}>
+                      <button className='ProductDetails-cart' type='button' disabled={cartAdded || product.stock < 1} onClick={saveItem}>
                         <CartIcon />
                         {product.stock < 1 ? 'Out of stock' : cartAdded ? 'Added to Cart' : 'Add to Cart'}
                       </button>
-                      <button className='ProductDetails-wishlist' type='button' onClick={() => saveItem(true)}>
+                      <button className='ProductDetails-wishlist' type='button' onClick={showWishlistMessage}>
                         <HeartIcon />
                         Add to Wishlist
                       </button>
                     </div>
                     {message && <p role='status'>{message}</p>}
+                    {wishlistMessage && <p role='status'>{wishlistMessage}</p>}
                     {shoppingError && <p className='ProductDetails-error' role='alert'>{shoppingError}</p>}
                   </div>
                 </article>}

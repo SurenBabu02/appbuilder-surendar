@@ -4,6 +4,15 @@
 
 /* global fetch */
 
+import allActions from './config.json'
+
+// API_BASE_URL comes from .env (or the CI environment). Without it, fall back to the
+// URLs aio generates in config.json (local for `aio app dev`, deployed otherwise).
+const configUrl = Object.values(allActions)[0] || ''
+const BASE_URL = (process.env.API_BASE_URL || configUrl.substring(0, configUrl.lastIndexOf('/'))).replace(/\/+$/, '')
+
+export const actionUrl = name => `${BASE_URL}/${name}`
+
 /**
  *
  * Invokes a web action

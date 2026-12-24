@@ -86,7 +86,10 @@ export function Cart () {
     <section className='Cart' aria-labelledby='cart-heading'>
       <div className='Cart-heading'>
         <h1 id='cart-heading'>Shopping Cart</h1>
-        <Link to='/products'>Continue shopping</Link>
+        <Link className='Cart-continue' to='/products'>
+          <svg viewBox='0 0 24 24' width='18' height='18' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'><path d='M15 18l-6-6 6-6' /></svg>
+          Continue shopping
+        </Link>
       </div>
       {message && <p role='status'>{message}</p>}
       {shoppingError && <p className='Cart-error' role='alert'>{shoppingError}</p>}

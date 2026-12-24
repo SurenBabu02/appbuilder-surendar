@@ -255,3 +255,22 @@
     grid-row: 1;
   }
 }
+
+.Cart-continue {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 16px 8px 10px;
+  border: 1px solid #d0d0d0;
+  border-radius: 999px;
+  background: #fff;
+  color: #222;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.Cart-continue:hover,
+.Cart-continue:focus-visible {
+  background: #f0f0f0;
+}

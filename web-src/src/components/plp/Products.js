@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { Button, Flex, Heading, Item, Picker, TextField } from '@adobe/react-spectrum'
 import { getProducts } from '../../productApi'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { addToCart, addToWishlist } from '../../cartStorage'
+import { addToCart } from '../../cartStorage'
 import { CartIcon, HeartIcon } from '../common/ShoppingIcons'
 import { Skeleton } from '../common/Skeleton'
 import './Products.css'
@@ -86,7 +86,7 @@ export function Products () {
         </Picker>
       </Flex>
       <p role='status' className='Products-count'>
-        {loading || error ? '' : `${filtered.length} product${filtered.length === 1 ? '' : 's'} found`}
+        {loading || error ? '' : `${filtered.length} product${filtered.length === 1 ? '' : 's'} available`}
       </p>
       {loading
         ? <div className='Products-grid' role='status' aria-label='Loading products'>
@@ -134,26 +134,30 @@ function ProductCardSkeleton () {
 function ProductCard ({ product, priority }) {
   const navigate = useNavigate()
   const [imageFailed, setImageFailed] = useState(false)
-  const [wishlisted, setWishlisted] = useState(false)
   const [cartAdded, setCartAdded] = useState(false)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
 
-  function saveItem (wishlist) {
+  useEffect(() => {
+    if (!message) return undefined
+    const timer = setTimeout(() => setMessage(''), 2500)
+    return () => clearTimeout(timer)
+  }, [message])
+
+  function showWishlistMessage () {
+    setError('')
+    setMessage('Wishlist feature will be available soon.')
+  }
+
+  function saveItem () {
     setMessage('')
     setError('')
-    if (!wishlist) setCartAdded(false)
+    setCartAdded(false)
     try {
-      if (wishlist) {
-        const added = addToWishlist(product)
-        setWishlisted(true)
-        setMessage(added ? 'Added to wishlist.' : 'Already in your wishlist.')
-      } else {
-        addToCart(product, 1)
-        setCartAdded(true)
-        setMessage('Added to cart.')
-        navigate('/cart')
-      }
+      addToCart(product, 1)
+      setCartAdded(true)
+      setMessage('Added to cart.')
+      navigate('/cart')
     } catch (error) {
       setError(error.message)
     }
@@ -161,8 +165,8 @@ function ProductCard ({ product, priority }) {
 
   return (
     <article className='Products-card'>
-      <button className='Products-wishlist' type='button' aria-label={`Add ${product.name} to wishlist`} onClick={() => saveItem(true)}>
-        <HeartIcon filled={wishlisted} />
+      <button className='Products-wishlist' type='button' aria-label={`Add ${product.name} to wishlist`} onClick={showWishlistMessage}>
+        <HeartIcon />
       </button>
       <Link className='Products-cardLink' to={`/products/${encodeURIComponent(product.id)}`} aria-label={`View ${product.name} details`}>
         {product.image && !imageFailed
@@ -185,7 +189,7 @@ function ProductCard ({ product, priority }) {
         </div>
       </Link>
       <div className='Products-cardActions'>
-        <button className='Products-addCart' type='button' disabled={cartAdded || product.stock < 1} onClick={() => saveItem(false)}>
+        <button className='Products-addCart' type='button' disabled={cartAdded || product.stock < 1} onClick={saveItem}>
           <CartIcon />
           {product.stock < 1 ? 'Out of stock' : cartAdded ? 'Added to Cart' : 'Add to Cart'}
         </button>

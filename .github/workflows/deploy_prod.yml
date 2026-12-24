@@ -53,6 +53,7 @@ jobs:
           SCOPES: ${{ secrets.SCOPES }}
       - name: Build
         env:
+          API_BASE_URL: ${{ vars.API_BASE_URL }}
           NODE_ENV: production
           AIO_RUNTIME_NAMESPACE: ${{ secrets.AIO_RUNTIME_NAMESPACE }}
         uses: adobe/aio-apps-action@4.1.0

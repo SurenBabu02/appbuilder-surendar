@@ -4,7 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { getProductDetails } from '../../productApi'
 import { addToCart, addToWishlist } from '../../cartStorage'
 import { CartIcon, HeartIcon } from '../common/ShoppingIcons'
-import { LoadingMessage } from '../common/LoadingMessage'
+import { Skeleton } from '../common/Skeleton'
 import './ProductDetails.css'
 
 const priceFormat = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' })
@@ -63,9 +63,23 @@ export function ProductDetails () {
 
   return (
     <section className='ProductDetails' aria-label='Product details'>
-      <Link to='/products'>Back to products</Link>
+      <Link className='ProductDetails-back' to='/products'>
+        <svg viewBox='0 0 24 24' width='18' height='18' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'><path d='M15 18l-6-6 6-6' /></svg>
+        Back
+      </Link>
       {loading
-        ? <LoadingMessage message='Loading product details...' />
+        ? <div className='ProductDetails-layout' role='status' aria-label='Loading product details'>
+            <Skeleton className='ProductDetails-skeletonImage' />
+            <div className='ProductDetails-info' aria-hidden='true'>
+              <Skeleton className='ProductDetails-skeletonLine' />
+              <Skeleton className='ProductDetails-skeletonLine ProductDetails-skeletonLine--title' />
+              <Skeleton className='ProductDetails-skeletonLine ProductDetails-skeletonLine--price' />
+              <Skeleton className='ProductDetails-skeletonLine' />
+              <Skeleton className='ProductDetails-skeletonLine ProductDetails-skeletonLine--wide' />
+              <Skeleton className='ProductDetails-skeletonLine ProductDetails-skeletonLine--wide' />
+              <Skeleton className='ProductDetails-skeletonButton' />
+            </div>
+          </div>
         : error
           ? <div className='ProductDetails-status' role='alert'>
               <p>{error}</p>

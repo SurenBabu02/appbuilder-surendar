@@ -17,6 +17,38 @@
   background: #fff;
 }
 
+.ProductDetails-skeletonImage {
+  height: 420px;
+  border-radius: 12px;
+}
+
+.ProductDetails-skeletonLine {
+  width: 35%;
+  height: 14px;
+  margin-bottom: 16px;
+}
+
+.ProductDetails-skeletonLine--title {
+  width: 70%;
+  height: 24px;
+}
+
+.ProductDetails-skeletonLine--price {
+  width: 40%;
+  height: 28px;
+}
+
+.ProductDetails-skeletonLine--wide {
+  width: 100%;
+}
+
+.ProductDetails-skeletonButton {
+  width: 214px;
+  max-width: 100%;
+  height: 42px;
+  margin-top: 28px;
+}
+
 .ProductDetails-placeholder {
   display: flex;
   align-items: center;
@@ -182,4 +214,24 @@
   .ProductDetails-image {
     height: 280px;
   }
+}
+
+.ProductDetails-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 16px;
+  padding: 8px 16px 8px 10px;
+  border: 1px solid #d0d0d0;
+  border-radius: 999px;
+  background: #fff;
+  color: #222;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.ProductDetails-back:hover,
+.ProductDetails-back:focus-visible {
+  background: #f0f0f0;
 }

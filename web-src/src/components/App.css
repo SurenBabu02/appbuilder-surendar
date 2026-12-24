@@ -64,6 +64,30 @@
   background: #fff;
 }
 
+.StoreHeader-menuButton,
+.StoreHeader-searchButton,
+.StoreHeader-accountButton,
+.StoreHeader-panel {
+  display: none;
+}
+
+.StoreHeader-iconButton {
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  border: 0;
+  background: transparent;
+  color: #222;
+  cursor: pointer;
+}
+
+.StoreHeader-iconButton:focus-visible,
+.StoreHeader-panel button:focus-visible,
+.StoreHeader-panel a:focus-visible {
+  outline: 2px solid #1473e6;
+  outline-offset: 2px;
+}
+
 .Website-header {
   padding: 12px 24px;
   border-bottom: 1px solid #ddd;
@@ -235,4 +259,142 @@
   max-width: 1440px;
   margin: 0 auto;
   padding: 24px;
+}
+
+@media (max-width: 600px) {
+  .Website-header {
+    position: relative;
+    padding: 10px 16px;
+  }
+
+  .StoreHeader-inner {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+
+  .StoreHeader-menuButton,
+  .StoreHeader-searchButton,
+  .StoreHeader-accountButton {
+    display: flex;
+  }
+
+  .StoreHeader-menuButton {
+    margin-left: -8px;
+  }
+
+  .StoreHeader-nav,
+  .StoreHeader-search,
+  .StoreHeader-user,
+  .StoreHeader-logout {
+    display: none;
+  }
+
+  .StoreHeader-brand {
+    flex: 1;
+    min-width: 0;
+    gap: 8px;
+    font-size: 16px;
+  }
+
+  .StoreHeader-brand strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .StoreHeader-account {
+    margin-left: 0;
+    gap: 0;
+  }
+
+  .StoreHeader-accountButton {
+    margin-right: -8px;
+  }
+
+  .StoreHeader-cart {
+    margin-right: 0;
+  }
+
+  .StoreHeader-cartBadge {
+    background: #e02020;
+  }
+
+  .StoreHeader-panel {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    z-index: 40;
+    display: block;
+    box-sizing: border-box;
+    max-height: 70vh;
+    padding: 8px 16px 16px;
+    overflow-y: auto;
+    border-bottom: 1px solid #d5d9e0;
+    background: #fff;
+    box-shadow: 0 8px 16px #0000001f;
+  }
+
+  .StoreHeader-panel a {
+    display: block;
+    padding: 10px 0;
+    color: #222;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .StoreHeader-panel a[aria-current='page'] {
+    color: #1473e6;
+  }
+
+  .StoreHeader-panel ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .StoreHeader-panel li button {
+    display: block;
+    width: 100%;
+    padding: 10px 0;
+    border: 0;
+    background: transparent;
+    color: #222;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .StoreHeader-panel li button:disabled {
+    color: #888;
+    cursor: default;
+  }
+
+  .StoreHeader-panel li button[aria-checked='true'] {
+    color: #1473e6;
+    font-weight: 700;
+  }
+
+  .StoreHeader-panelTitle {
+    margin: 8px 0 0;
+    color: #626976;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .StoreHeader-panelEmail {
+    margin: 2px 0 8px;
+    color: #626976;
+    overflow-wrap: anywhere;
+  }
+
+  .StoreHeader-panel--account > button {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid #aaa;
+    border-radius: 6px;
+    background: #fff;
+    font: inherit;
+    cursor: pointer;
+  }
 }

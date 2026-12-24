@@ -199,10 +199,11 @@ same GraphQL product fields and request handling.
 ### Shopping cart
 
 Successful PLP/PDP cart additions and the header cart icon open `#/cart`.
-While product data is being fetched, the PLP, PDP, and cart show a shared
-viewport-centered spinner with a page-specific loading message and a
-"Please wait" explanation. The loader disappears on success or failure;
-existing empty, error, and Retry states remain available.
+While product data is being fetched, the PLP, PDP, and cart show skeleton
+placeholders shaped like the final content (product cards, the product layout,
+cart rows), so the page does not jump when data arrives. The skeletons are
+replaced on success or failure; existing empty, error, and Retry states remain
+available.
 This route uses the token-presence website guard, header, and footer. Its
 product listing request includes the JWT and is authenticated by the backend;
 quantity changes and removals are local and need no validation API call. It reads all

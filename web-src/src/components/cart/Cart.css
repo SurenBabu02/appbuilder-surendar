@@ -56,6 +56,43 @@
   text-align: center;
 }
 
+.Cart-skeletonImage {
+  width: 150px;
+  height: 150px;
+}
+
+.Cart-skeletonLine {
+  width: 50%;
+  height: 16px;
+  margin-bottom: 12px;
+}
+
+.Cart-skeletonLine--title {
+  width: 75%;
+  height: 22px;
+}
+
+.Cart-skeletonLine--short {
+  width: 30%;
+  height: 12px;
+}
+
+.Cart-skeletonTotal {
+  width: 90px;
+  height: 24px;
+}
+
+.Cart-skeletonStepper {
+  width: 144px;
+  height: 48px;
+}
+
+.Cart-skeletonRemove {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+}
+
 .Cart-details {
   min-width: 0;
   overflow-wrap: anywhere;

@@ -3,7 +3,7 @@ import { Button } from '@adobe/react-spectrum'
 import { Link } from 'react-router-dom'
 import { getProductsByIds } from '../../productApi'
 import { CART_CHANGED_EVENT, getCartItems, removeFromCart, updateCartQuantity } from '../../cartStorage'
-import { LoadingMessage } from '../common/LoadingMessage'
+import { Skeleton } from '../common/Skeleton'
 import './Cart.css'
 
 const priceFormat = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' })
@@ -96,7 +96,9 @@ export function Cart () {
             <Button variant='secondary' onPress={() => setAttempt(attempt + 1)}>Retry</Button>
           </div>
         : items === null || (hasItems && (loading || products === null))
-          ? <LoadingMessage message='Loading your cart...' />
+          ? <ul className='Cart-items' role='status' aria-label='Loading your cart'>
+              {[0, 1].map(index => <CartItemSkeleton key={index} />)}
+            </ul>
           : !hasItems
             ? <p role='status'>Your cart is empty. Browse products to add items.</p>
             : <ul className='Cart-items'>
@@ -112,6 +114,22 @@ export function Cart () {
                 })}
               </ul>}
     </section>
+  )
+}
+
+function CartItemSkeleton () {
+  return (
+    <li className='Cart-item' aria-hidden='true'>
+      <Skeleton className='Cart-skeletonImage' />
+      <div className='Cart-details'>
+        <Skeleton className='Cart-skeletonLine Cart-skeletonLine--title' />
+        <Skeleton className='Cart-skeletonLine Cart-skeletonLine--short' />
+        <Skeleton className='Cart-skeletonLine' />
+      </div>
+      <Skeleton className='Cart-skeletonTotal' />
+      <Skeleton className='Cart-skeletonStepper' />
+      <Skeleton className='Cart-skeletonRemove' />
+    </li>
   )
 }
 
